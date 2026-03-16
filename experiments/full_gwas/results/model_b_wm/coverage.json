@@ -1,0 +1,20 @@
+{
+  "total_rows": 4939,
+  "total_loci": 2802,
+  "coloc_pairs": 20812,
+  "e2g_pairs": 5117,
+  "vep_pairs": 831,
+  "row_coverage": {
+    "coloc": 2298,
+    "e2g": 2996,
+    "vep": 515,
+    "any": 3763
+  },
+  "locus_coverage": {
+    "coloc": 1610,
+    "e2g": 2093,
+    "vep": 515,
+    "any": 2447
+  },
+  "build_date": "2026-03-14T19:17:54.640505"
+}

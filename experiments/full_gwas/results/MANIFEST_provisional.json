@@ -1,0 +1,19 @@
+{
+  "split_type": "studyLocusId-disjoint (5-fold)",
+  "known_issue": "variant repetition across folds: 260/917 variants span >1 fold; trivial (variantId, geneId) memorization baseline achieves AUC-ROC 0.952",
+  "affected_dirs": [
+    "model_v1_baselines/",
+    "model_v2_baselines/",
+    "model_wm_v2_additive/",
+    "model_l2g_wm_stacker/",
+    "audit_v2_20260315.json"
+  ],
+  "unaffected_dirs": [
+    "model_a_l2g/ (L2G scores are fold-independent)",
+    "model_b_wm/ (unsupervised scores, fold-independent)",
+    "model_wm_v2/ (feature extraction, fold-independent)"
+  ],
+  "status": "provisional — supervised claims superseded by variant-disjoint rerun",
+  "replacement": "../results_variant_disjoint/",
+  "archived_date": "2026-03-15"
+}

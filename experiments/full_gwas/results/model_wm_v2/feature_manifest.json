@@ -1,0 +1,110 @@
+{
+  "version": "v2.0",
+  "frozen_date": "2026-03-15",
+  "description": "WM-v2 evidence table: 7 feature families with p-bit semantics. FROZEN before extraction — do not add or modify families after seeing results.",
+
+  "families": {
+    "distance": {
+      "features": {
+        "dist_tss_log": "log(|distanceFromTss| + 1) for lead variant, lower = closer",
+        "dist_foot_log": "log(|distanceFromFootprint| + 1) for lead variant, 0 if inside gene body"
+      },
+      "source": "opentargets_platform_25.12/variant → transcriptConsequences",
+      "missing_policy": "NaN if variant not found or gene not in transcriptConsequences; impute with max observed value (worst-case distance) before modelling",
+      "family_summary_phase3": "-dist_tss_log (negated: closer = more evidence)"
+    },
+
+    "neighbourhood": {
+      "features": {
+        "gene_count_lte_50k": "count of genes with footprint distance <= 50kb at this locus",
+        "gene_count_lte_100k": "count of genes with footprint distance <= 100kb",
+        "gene_count_lte_250k": "count of genes with footprint distance <= 250kb",
+        "gene_count_lte_500k": "count of genes with footprint distance <= 500kb",
+        "dist_tss_nbh": "log(min_dist_across_all_genes + 1) - log(this_gene_dist + 1), positive = closer than average"
+      },
+      "source": "computed from distance family (all genes per variant from transcriptConsequences)",
+      "missing_policy": "NaN if distance unavailable; gene_count defaults to 0",
+      "family_summary_phase3": "dist_tss_nbh (neighbourhood-relative advantage)"
+    },
+
+    "credible_set_confidence": {
+      "features": {
+        "n_95cs_variants": "count of variants in 95% credible set for this studyLocus",
+        "is_susie": "1 if finemapping method contains 'SuSiE', 0 otherwise",
+        "credibleset_log10bf": "log10 Bayes factor from credible set (higher = stronger signal)",
+        "purity_mean_r2": "mean pairwise R² in credible set (higher = more pure/resolved)",
+        "log_sample_size": "log(study sample size + 1)"
+      },
+      "source": "opentargets_platform_25.12/credible_set scalar columns",
+      "missing_policy": "NaN if studyLocusId not in credible_set table; n_95cs_variants defaults to 0",
+      "family_summary_phase3": "credibleset_log10bf (signal strength)"
+    },
+
+    "coloc_disaggregated": {
+      "features": {
+        "coloc_eqtl_h4": "max H4 posterior from eQTL colocalisation tests",
+        "coloc_pqtl_h4": "max H4 posterior from pQTL colocalisation tests",
+        "coloc_sqtl_h4": "max H4 posterior from sQTL colocalisation tests",
+        "coloc_n_qtl_types": "number of QTL types (0-3) with H4 > 0 for this (locus, gene)"
+      },
+      "source": "opentargets_platform_25.12/colocalisation (extend existing streaming)",
+      "missing_policy": "0.0 if no colocalisation evidence for this (locus, gene) pair",
+      "family_summary_phase3": "max(coloc_eqtl_h4, coloc_pqtl_h4, coloc_sqtl_h4)"
+    },
+
+    "e2g_disaggregated": {
+      "features": {
+        "e2g_max_score": "max E2G score across all overlapping intervals (same as v1 e2g_score)",
+        "e2g_n_intervals": "count of E2G intervals linking variant to gene",
+        "e2g_datasource_count": "number of distinct datasourceId values (different assay types)"
+      },
+      "source": "opentargets_platform_25.12/enhancer_to_gene (extend existing streaming)",
+      "missing_policy": "0.0 / 0 if no E2G overlap",
+      "family_summary_phase3": "e2g_max_score"
+    },
+
+    "vep_disaggregated": {
+      "features": {
+        "vep_max_score": "max normalisedScore across all methods (same as v1 vep_score)",
+        "vep_most_severe_score": "mostSevereConsequenceScore from variant table (single value per variant)"
+      },
+      "source": "opentargets_platform_25.12/variant → variantEffect + mostSevereConsequenceScore",
+      "missing_policy": "0.0 if no variant effect for this (variant, gene) pair",
+      "family_summary_phase3": "vep_max_score"
+    },
+
+    "tested_vs_missing": {
+      "features": {
+        "has_coloc": "1 if coloc evidence exists for this (locus, gene), 0 otherwise",
+        "has_e2g": "1 if E2G evidence exists for this (locus, gene), 0 otherwise",
+        "has_vep": "1 if VEP evidence exists for this (variant, gene), 0 otherwise",
+        "has_distance": "1 if distance data available for this (variant, gene), 0 otherwise",
+        "tested_no_coloc": "1 if ANY coloc evidence exists at this locus for other genes but NOT this gene",
+        "tested_no_e2g": "1 if ANY E2G evidence exists at this locus for other genes but NOT this gene"
+      },
+      "source": "computed from all other families (post-merge)",
+      "missing_policy": "always 0 or 1, no NaN",
+      "family_summary_phase3": "sum(has_coloc, has_e2g, has_vep, has_distance) — evidence breadth"
+    }
+  },
+
+  "pbit_semantics": {
+    "description": "Each family contributes support / counter_support / confidence / missing columns",
+    "support": "Primary evidence score (the family_summary_phase3 value)",
+    "counter_support": "Tested-but-absent flag (tested_no_* for coloc/e2g, or 1-has_* if explicitly tested)",
+    "confidence": "Sample size or coverage indicator (e.g., n_95cs_variants, e2g_n_intervals, coloc_n_qtl_types)",
+    "missing": "Not tested at all (1 - has_* for relevant family)"
+  },
+
+  "phase3_model": {
+    "type": "L1-penalized LogisticRegression",
+    "inputs": "7 family_summary_phase3 scalars (one per family, monotone-transformed)",
+    "constraint": "Strictly additive — one scalar contribution per family, no interactions",
+    "explanation_output": "total_score + 7 per-family contributions + top_supporting_family + top_counter_family"
+  },
+
+  "calibration": {
+    "metrics": ["brier_score", "calibration_curve_bins_10"],
+    "applies_to": ["phase3_additive_wm", "phase4_l2g_wm_stacker"]
+  }
+}

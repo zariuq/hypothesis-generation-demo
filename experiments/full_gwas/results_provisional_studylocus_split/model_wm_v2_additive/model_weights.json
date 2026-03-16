@@ -1,0 +1,73 @@
+{
+  "family_definitions": {
+    "distance": "log(|distanceFromTss| + 1), negated",
+    "neighbourhood": "neighbourhood-relative TSS advantage",
+    "credset_confidence": "credible-set log10 Bayes factor",
+    "coloc": "max H4 from eQTL colocalisation",
+    "e2g": "max E2G enhancer-to-gene score",
+    "vep": "most severe consequence score",
+    "evidence_breadth": "sum(has_coloc + has_e2g + has_vep + has_distance)"
+  },
+  "per_fold_weights": [
+    {
+      "distance": -0.0969909910228129,
+      "neighbourhood": 0.19057154040246085,
+      "credset_confidence": 2.632405714121635e-07,
+      "coloc": -0.42812198913673394,
+      "e2g": -0.0697174428406819,
+      "vep": 6.355079492379668,
+      "evidence_breadth": 0.4694500644446535,
+      "intercept": -3.5512963357604206
+    },
+    {
+      "distance": -0.08468132716860663,
+      "neighbourhood": 0.20155875840069182,
+      "credset_confidence": 2.6145687718851953e-07,
+      "coloc": -0.47042399173030286,
+      "e2g": -0.12248825242170863,
+      "vep": 6.408037143531743,
+      "evidence_breadth": 0.4801412120168328,
+      "intercept": -3.4134255529465305
+    },
+    {
+      "distance": -0.06885796564988747,
+      "neighbourhood": 0.15895338386823946,
+      "credset_confidence": 3.442383426964222e-07,
+      "coloc": -0.4079369271107269,
+      "e2g": -0.1629385996912343,
+      "vep": 6.462859611488615,
+      "evidence_breadth": 0.4232678293573229,
+      "intercept": -3.2097087737136376
+    },
+    {
+      "distance": -0.10315257598595445,
+      "neighbourhood": 0.19828557248435275,
+      "credset_confidence": -2.3774894590597228e-05,
+      "coloc": -0.5477638365235455,
+      "e2g": -0.25234419248497,
+      "vep": 6.382285140086662,
+      "evidence_breadth": 0.5438156633204113,
+      "intercept": -3.6329743056634176
+    },
+    {
+      "distance": -0.09112561377893975,
+      "neighbourhood": 0.19455866928251855,
+      "credset_confidence": 2.6362272971812525e-07,
+      "coloc": -0.6184907701739025,
+      "e2g": -0.33246465752610516,
+      "vep": 6.272912451115897,
+      "evidence_breadth": 0.6103150742377315,
+      "intercept": -3.560617117802929
+    }
+  ],
+  "average_weights": {
+    "distance": -0.08896169472124024,
+    "neighbourhood": 0.18878558488765268,
+    "credset_confidence": -4.528467213916399e-06,
+    "coloc": -0.49454750293504235,
+    "e2g": -0.18799062899294,
+    "vep": 6.376234767720517,
+    "evidence_breadth": 0.5053979686753903,
+    "intercept": -3.4736044171773868
+  }
+}
